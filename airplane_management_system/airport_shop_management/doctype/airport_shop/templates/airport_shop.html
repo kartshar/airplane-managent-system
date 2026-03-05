@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Details - {{ doc.shop_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #c9a84c;
+            --gold-light: #e8c96a;
+            --gold-dim: rgba(201,168,76,0.15);
+            --navy: #060d1f;
+            --navy-mid: #0d1a35;
+            --navy-card: #0f2040;
+            --navy-border: rgba(201,168,76,0.2);
+            --white: #f0eeea;
+            --muted: rgba(240,238,234,0.5);
+            --danger: #e05c5c;
+            --success: #4caf7a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── STARFIELD BACKGROUND ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 70% 50%, rgba(255,255,255,0.2) 0%, transparent 100%),
+                radial-gradient(1px 1px at 85% 30%, rgba(255,255,255,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 20% 90%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 60% 80%, rgba(255,255,255,0.2) 0%, transparent 100%),
+                radial-gradient(1px 1px at 90% 65%, rgba(255,255,255,0.4) 0%, transparent 100%),
+                radial-gradient(2px 2px at 45% 40%, rgba(201,168,76,0.15) 0%, transparent 100%),
+                radial-gradient(2px 2px at 75% 85%, rgba(201,168,76,0.1) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: rgba(6,13,31,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--navy-border);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 32px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .nav-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            padding: 8px 20px;
+            border: 1px solid rgba(201,168,76,0.25);
+            border-radius: 4px;
+        }
+
+        .back-btn:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+
+        .back-btn svg { transition: transform 0.3s; }
+        .back-btn:hover svg { transform: translateX(-4px); }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            height: 480px;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(to bottom, transparent 30%, var(--navy) 100%),
+                linear-gradient(135deg, #050c1e 0%, #0a1530 40%, #071020 100%);
+        }
+
+        /* Runway grid lines */
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(201,168,76,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201,168,76,0.06) 1px, transparent 1px);
+            background-size: 80px 80px;
+            perspective: 400px;
+            transform: perspective(600px) rotateX(40deg) scale(2.5) translateY(10%);
+            transform-origin: bottom center;
+        }
+
+        /* Glow orb */
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 400px;
+            background: radial-gradient(ellipse at center, rgba(201,168,76,0.12) 0%, transparent 70%);
+        }
+
+        .hero-plane {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -60%);
+            font-size: 120px;
+            opacity: 0.08;
+            filter: blur(1px);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(-50%, -60%); }
+            50% { transform: translate(-50%, -65%) rotate(-2deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 32px 48px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: var(--gold-dim);
+            border: 1px solid rgba(201,168,76,0.3);
+            padding: 6px 16px;
+            border-radius: 2px;
+            margin-bottom: 20px;
+        }
+
+        .hero-tag::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .hero-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 64px;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--white);
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .hero-sub {
+            font-size: 15px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* ── MAIN LAYOUT ── */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 32px 64px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--navy-card);
+            border: 1px solid var(--navy-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 24px 32px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .card-header-line {
+            width: 3px;
+            height: 20px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            border-radius: 2px;
+        }
+
+        .card-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .card-body {
+            padding: 0 32px 32px;
+        }
+
+        /* ── STATS ROW ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            border: 1px solid var(--navy-border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .stat-cell {
+            padding: 24px 20px;
+            border-right: 1px solid var(--navy-border);
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .stat-cell:last-child { border-right: none; }
+
+        .stat-cell:hover { background: rgba(201,168,76,0.04); }
+
+        .stat-cell::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+            transition: width 0.4s;
+        }
+
+        .stat-cell:hover::after { width: 100%; }
+
+        .stat-icon {
+            font-size: 20px;
+            margin-bottom: 8px;
+            display: block;
+            opacity: 0.8;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        /* ── STATUS ── */
+        .status-available {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 14px 5px 10px;
+            background: rgba(76,175,122,0.1);
+            border: 1px solid rgba(76,175,122,0.35);
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--success);
+        }
+
+        .status-occupied {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 14px 5px 10px;
+            background: rgba(224,92,92,0.1);
+            border: 1px solid rgba(224,92,92,0.35);
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--danger);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+            50% { opacity: 0.6; box-shadow: 0 0 0 4px transparent; }
+        }
+
+        /* ── BOARDING PASS STYLE DIVIDER ── */
+        .boarding-divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 32px 0;
+            color: rgba(201,168,76,0.4);
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .boarding-divider::before,
+        .boarding-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--navy-border), transparent);
+        }
+
+        /* ── FEATURES ── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .feature-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 20px 12px;
+            background: rgba(6,13,31,0.6);
+            border: 1px solid rgba(201,168,76,0.12);
+            border-radius: 6px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        .feature-item:hover {
+            border-color: rgba(201,168,76,0.4);
+            background: rgba(201,168,76,0.05);
+            transform: translateY(-2px);
+        }
+
+        .feature-emoji {
+            font-size: 24px;
+        }
+
+        .feature-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            position: sticky;
+            top: 88px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ── CTA CARD ── */
+        .cta-card {
+            background: var(--navy-card);
+            border: 1px solid var(--navy-border);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .cta-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+        }
+
+        .cta-top {
+            padding: 32px 28px 24px;
+            border-bottom: 1px solid rgba(201,168,76,0.1);
+        }
+
+        .cta-eyebrow {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        .cta-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .cta-bottom {
+            padding: 24px 28px;
+        }
+
+        .cta-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+            background-size: 200% 100%;
+            color: var(--navy);
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+            transition: all 0.4s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            background-position: right center;
+            box-shadow: 0 8px 28px rgba(201,168,76,0.35);
+            transform: translateY(-2px);
+        }
+
+        .cta-button:active { transform: translateY(0); }
+
+        .cta-note {
+            text-align: center;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── AMENITIES CARD ── */
+        .amenities-card {
+            background: var(--navy-card);
+            border: 1px solid var(--navy-border);
+            border-radius: 8px;
+        }
+
+        .amenities-header {
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid rgba(201,168,76,0.1);
+        }
+
+        .amenities-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .amenity-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 24px;
+            border-bottom: 1px solid rgba(201,168,76,0.06);
+            font-size: 14px;
+            color: rgba(240,238,234,0.75);
+            transition: all 0.2s;
+        }
+
+        .amenity-row:last-child { border-bottom: none; }
+        .amenity-row:hover { color: var(--white); background: rgba(201,168,76,0.03); }
+
+        .amenity-check {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(76,175,122,0.15);
+            border: 1px solid rgba(76,175,122,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .amenity-check svg { width: 10px; height: 10px; }
+
+        /* ── FLIGHT INFO BAR ── */
+        .info-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: rgba(201,168,76,0.05);
+            border: 1px solid rgba(201,168,76,0.15);
+            border-radius: 6px;
+            margin-bottom: 28px;
+        }
+
+        .info-bar-item {
+            text-align: center;
+        }
+
+        .info-bar-label {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .info-bar-val {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .info-bar-sep {
+            width: 1px;
+            height: 36px;
+            background: var(--navy-border);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1024px) {
+            .layout-grid { grid-template-columns: 1fr; }
+            .sidebar { position: static; }
+            .hero-name { font-size: 48px; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .hero-name { font-size: 36px; }
+            .hero { height: 360px; }
+            .stats-row { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .container { padding: 0 16px 48px; }
+        }
+
+        /* ── ENTRANCE ANIMATIONS ── */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        .fade-up:nth-child(1) { animation-delay: 0.1s; }
+        .fade-up:nth-child(2) { animation-delay: 0.2s; }
+        .fade-up:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <div class="nav-logo">✈</div>
+                <span class="nav-title">AeroRetail</span>
+            </div>
+            <a href="/shops" class="back-btn">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                All Shops
+            </a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-plane">✈</div>
+        <div class="hero-content">
+            <div class="hero-tag">Premium Retail Space</div>
+            <h1 class="hero-name">{{ doc.shop_name }}</h1>
+            <p class="hero-sub">✈ &nbsp; {{ doc.airport }}</p>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="container">
+        <div class="layout-grid">
+
+            <!-- MAIN -->
+            <div>
+
+                <!-- Quick Stats Bar -->
+                <div class="info-bar fade-up">
+                    <div class="info-bar-item">
+                        <div class="info-bar-label">Airport</div>
+                        <div class="info-bar-val">{{ doc.airport }}</div>
+                    </div>
+                    <div class="info-bar-sep"></div>
+                    <div class="info-bar-item">
+                        <div class="info-bar-label">Shop No.</div>
+                        <div class="info-bar-val">{{ doc.shop_number }}</div>
+                    </div>
+                    <div class="info-bar-sep"></div>
+                    <div class="info-bar-item">
+                        <div class="info-bar-label">Area</div>
+                        <div class="info-bar-val">{{ doc.area }} sq.ft</div>
+                    </div>
+                    <div class="info-bar-sep"></div>
+                    <div class="info-bar-item">
+                        <div class="info-bar-label">Status</div>
+                        <div style="margin-top:4px;">
+                            <span class="status-available">
+                                <span class="status-dot"></span>
+                                {{ doc.status }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Property Details Card -->
+                <div class="card fade-up" style="margin-bottom:28px;">
+                    <div class="card-header">
+                        <div class="card-header-line"></div>
+                        <span class="card-title">Property Details</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-row">
+                            <div class="stat-cell">
+                                <span class="stat-icon">✈️</span>
+                                <div class="stat-label">Airport Location</div>
+                                <div class="stat-value">{{ doc.airport }}</div>
+                            </div>
+                            <div class="stat-cell">
+                                <span class="stat-icon">🏷️</span>
+                                <div class="stat-label">Shop Number</div>
+                                <div class="stat-value">{{ doc.shop_number }}</div>
+                            </div>
+                            <div class="stat-cell">
+                                <span class="stat-icon">📐</span>
+                                <div class="stat-label">Total Area</div>
+                                <div class="stat-value">{{ doc.area }} <small style="font-size:14px;opacity:0.6">sqft</small></div>
+                            </div>
+                            <div class="stat-cell">
+                                <span class="stat-icon">📊</span>
+                                <div class="stat-label">Availability</div>
+                                <div style="margin-top:6px;">
+                                    <span class="status-available">
+                                        <span class="status-dot"></span>
+                                        {{ doc.status }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Highlights Card -->
+                <div class="card fade-up">
+                    <div class="card-header">
+                        <div class="card-header-line"></div>
+                        <span class="card-title">Location Highlights</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="features-grid">
+                            <div class="feature-item">
+                                <span class="feature-emoji">🚶</span>
+                                <span class="feature-label">High Foot Traffic</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-emoji">🕐</span>
+                                <span class="feature-label">24/7 Operations</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-emoji">🌍</span>
+                                <span class="feature-label">International Travelers</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-emoji">🛃</span>
+                                <span class="feature-label">Duty-Free Zone</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-emoji">⭐</span>
+                                <span class="feature-label">Premium Location</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-emoji">🏗️</span>
+                                <span class="feature-label">Modern Facilities</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR -->
+            <aside class="sidebar">
+
+                <!-- CTA Card -->
+                <div class="cta-card fade-up">
+                    <div class="cta-top">
+                        <div class="cta-eyebrow">Leasing Enquiry</div>
+                        <div class="cta-price">Contact Us</div>
+                    </div>
+                    <div class="cta-bottom">
+                        <a href="/shop-lead-doc?shop={{ doc.name }}" class="cta-button">
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            Express Interest
+                        </a>
+                        <p class="cta-note">No commitment required &nbsp;·&nbsp; Fast response</p>
+                    </div>
+                </div>
+
+                <!-- Amenities Card -->
+                <div class="amenities-card fade-up">
+                    <div class="amenities-header">
+                        <div class="amenities-title">What's Included</div>
+                    </div>
+                    <div class="amenity-row">
+                        <span class="amenity-check">
+                            <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#4caf7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        Prime airport location
+                    </div>
+                    <div class="amenity-row">
+                        <span class="amenity-check">
+                            <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#4caf7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        High passenger footfall
+                    </div>
+                    <div class="amenity-row">
+                        <span class="amenity-check">
+                            <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#4caf7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        Modern infrastructure
+                    </div>
+                    <div class="amenity-row">
+                        <span class="amenity-check">
+                            <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#4caf7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        24/7 security
+                    </div>
+                    <div class="amenity-row">
+                        <span class="amenity-check">
+                            <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#4caf7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        Maintenance support
+                    </div>
+                    <div class="amenity-row">
+                        <span class="amenity-check">
+                            <svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#4caf7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        Marketing opportunities
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </div>
+
+</body>
+</html>

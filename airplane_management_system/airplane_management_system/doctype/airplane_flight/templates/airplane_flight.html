@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight Detail</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky: #0a192f;
+  --sky-mid: #112240;
+  --accent: #64ffda;
+  --accent2: #f7931a;
+  --gold: #ffd166;
+  --white: #e6f1ff;
+  --muted: #8892b0;
+  --card-bg: rgba(16, 33, 56, 0.85);
+  --glass: rgba(100, 255, 218, 0.05);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--sky);
+  color: var(--white);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* === STARS BACKGROUND === */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 70% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 50%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 85%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(2px 2px at 55% 40%, rgba(100,255,218,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 80%, rgba(255,255,255,0.35) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 55%, rgba(255,255,255,0.25) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(100,255,218,0.08) 0%, transparent 65%);
+  top: -200px; right: -200px;
+  z-index: 0;
+  animation: pulse 8s infinite alternate ease-in-out;
+}
+
+@keyframes pulse {
+  from { transform: scale(1) translateY(0); opacity: 0.6; }
+  to   { transform: scale(1.1) translateY(30px); opacity: 1; }
+}
+
+/* === HERO === */
+.hero {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.35) saturate(0.8);
+  transform: scale(1.05);
+  animation: slowZoom 20s infinite alternate ease-in-out;
+}
+
+@keyframes slowZoom {
+  from { transform: scale(1.05); }
+  to   { transform: scale(1.12); }
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(10,25,47,0.2) 0%, rgba(10,25,47,0.7) 60%, var(--sky) 100%);
+}
+
+.hero-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 2;
+  gap: 14px;
+}
+
+.hero-badge {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(100,255,218,0.3);
+  padding: 6px 18px;
+  border-radius: 100px;
+  backdrop-filter: blur(10px);
+  background: rgba(100,255,218,0.06);
+  animation: fadeDown 0.8s ease both;
+}
+
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(42px, 7vw, 72px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -2px;
+  color: #fff;
+  animation: fadeDown 0.9s 0.1s ease both;
+}
+
+.hero-route {
+  font-size: 16px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  animation: fadeDown 1s 0.2s ease both;
+}
+
+.hero-route span {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* === MAIN CONTAINER === */
+.container {
+  max-width: 1050px;
+  margin: -60px auto 80px;
+  padding: 0 20px;
+  position: relative;
+  z-index: 2;
+}
+
+/* === CARD === */
+.card {
+  background: var(--card-bg);
+  border: 1px solid rgba(100,255,218,0.12);
+  border-radius: 28px;
+  padding: 50px;
+  backdrop-filter: blur(24px);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  animation: riseUp 0.8s 0.3s ease both;
+}
+
+@keyframes riseUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* === ROUTE BAR === */
+.route-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 50px;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.airport {
+  text-align: center;
+  flex: 1;
+  min-width: 120px;
+}
+
+.iata {
+  font-family: 'Syne', sans-serif;
+  font-size: 58px;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.airport-label {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+  letter-spacing: 1px;
+}
+
+.flight-path {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+
+.path-line {
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(to right, rgba(100,255,218,0.1), rgba(100,255,218,0.8), rgba(100,255,218,0.1));
+  position: relative;
+  border-radius: 2px;
+}
+
+.path-dots {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.plane-anim {
+  font-size: 22px;
+  animation: glide 5s infinite linear;
+  display: inline-block;
+}
+
+@keyframes glide {
+  0%   { transform: translateX(-30px); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateX(calc(100% + 30px)); opacity: 0; }
+}
+
+.path-label {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* === DIVIDER === */
+.divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(100,255,218,0.2), transparent);
+  margin: 40px 0;
+}
+
+/* === INFO GRID === */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin-bottom: 40px;
+}
+
+.info-box {
+  background: var(--glass);
+  border: 1px solid rgba(100,255,218,0.1);
+  border-radius: 16px;
+  padding: 22px 24px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.info-box::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(to right, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.info-box:hover {
+  background: rgba(100,255,218,0.08);
+  border-color: rgba(100,255,218,0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+}
+
+.info-box:hover::before { opacity: 1; }
+
+.info-icon {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.info-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.info-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+/* === PRICE SECTION === */
+.price-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, rgba(100,255,218,0.07) 0%, rgba(100,255,218,0.02) 100%);
+  border: 1px solid rgba(100,255,218,0.2);
+  border-radius: 20px;
+  padding: 30px 36px;
+  margin-bottom: 36px;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.price-left .label {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.price-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 46px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.price-amount sup {
+  font-size: 20px;
+  vertical-align: super;
+  margin-right: 2px;
+}
+
+.price-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* === BOOK BUTTON === */
+.book-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--accent);
+  color: var(--sky);
+  padding: 18px 40px;
+  border-radius: 100px;
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.book-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.15);
+  transform: translateX(-100%);
+  transition: transform 0.4s ease;
+}
+
+.book-btn:hover::before { transform: translateX(0); }
+
+.book-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(100,255,218,0.35);
+}
+
+.btn-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10,25,47,0.2);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  font-size: 16px;
+  transition: transform 0.3s;
+}
+
+.book-btn:hover .btn-arrow { transform: translateX(4px); }
+
+/* === FOOTER NOTE === */
+.footer-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* === MOBILE === */
+@media (max-width: 700px) {
+  .card { padding: 28px 22px; }
+  .iata { font-size: 38px; }
+  .price-section { flex-direction: column; align-items: flex-start; }
+  .book-btn { width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <img class="hero-img" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80" alt="Flight">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Scheduled Flight</div>
+    <div class="hero-title">{{ doc.airplane }}</div>
+    <div class="hero-route"><span>{{ doc.link_awvw }}</span> &nbsp;✦&nbsp; <span>{{ doc.destination }}</span></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+  <div class="card">
+
+    <!-- Route Bar -->
+    <div class="route-bar">
+      <div class="airport">
+        <div class="iata">{{ doc.sorce_airport_code }}</div>
+        <div class="airport-label">{{ doc.link_awvw }}</div>
+      </div>
+
+      <div class="flight-path">
+        <div class="plane-anim">✈</div>
+        <div class="path-line"></div>
+        <div class="path-label">Direct Route</div>
+      </div>
+
+      <div class="airport" style="text-align:center;">
+        <div class="iata">{{ doc.destinaation }}</div>
+        <div class="airport-label">{{ doc.destination }}</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Info Grid -->
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="info-icon">📅</div>
+        <div class="info-label">Departure Date</div>
+        <div class="info-val">{{ frappe.utils.formatdate(doc.date_of_departure) }}</div>
+      </div>
+      <div class="info-box">
+        <div class="info-icon">🕐</div>
+        <div class="info-label">Departure Time</div>
+        <div class="info-val">{{ doc.time_of_departure }}</div>
+      </div>
+      <div class="info-box">
+        <div class="info-icon">⏱</div>
+        <div class="info-label">Flight Duration</div>
+        {% set total_seconds = doc.deuration  %}
+{% set days = (total_seconds // 86400) | int %}
+{% set hours = ((total_seconds % 86400) // 3600) | int %}
+{% set minutes = (total_seconds // 60) | int %}
+{% set seconds = (total_seconds % 60) | int %}
+
+{{ days }}  Day | {{ hours }}  Hour | {{minutes}} minutes | {{seconds}}  seconds
+      </div>
+      <div class="info-box">
+        <div class="info-icon">✈</div>
+        <div class="info-label">Aircraft</div>
+        <div class="info-val">{{ doc.airplane }}</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    
+
+    <!-- Price + Book -->
+    {% set ticket = frappe.get_all(
+        "Airplane Ticket",
+        filters={"flight": doc.name},
+        fields=["flight_price"],
+        limit_page_length=1
+    ) %}
+
+    <div class="price-section">
+    <div class="price-left">
+        <div class="label">Total Fare</div>
+        <div class="price-amount">
+        <sup>₹</sup>{{ ticket[0].flight_price if ticket else 0 }}
+        </div>
+        <div class="price-note">Per person · Taxes included</div>
+    </div>
+
+    <a href="/flight-booking-web-form/new"
+        class="book-btn"
+        onclick="sessionStorage.setItem('selected_flight', '{{ doc.name }}');">
+          Reserve Your Seat
+          <span class="btn-arrow">→</span>
+      </a>
+    </div>
+
+    <div class="footer-note">Secure booking · Instant confirmation · 24/7 support</div>
+
+  </div>
+</div>
+
+</body>
+</html>

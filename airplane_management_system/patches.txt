@@ -3,4 +3,10 @@
 # Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
 
 [post_model_sync]
+
+
 # Patches added in this section will be executed after doctypes are migrated
+execute:from airplane_management_system.install import create_custom_fields; create_custom_fields() #3
+execute:from airplane_management_system.install import make_property_setters; make_property_setters() #7
+
+

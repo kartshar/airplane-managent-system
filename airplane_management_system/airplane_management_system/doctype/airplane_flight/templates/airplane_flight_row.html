@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root {
+  --gold:   #f0a500;
+  --gold2:  #ffd166;
+  --blue:   #1a73e8;
+  --cyan:   #00c6ff;
+  --green:  #00e676;
+  --red:    #ff5252;
+  --white:  #ffffff;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Outfit', sans-serif;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ═══════════════════════════
+   FULL PAGE BACKGROUND
+═══════════════════════════ */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Real airport runway photo */
+.page-bg img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  filter: brightness(0.35) saturate(1.2);
+}
+
+/* Deep overlay gradient */
+.page-bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to bottom,
+      rgba(0,10,30,0.6) 0%,
+      rgba(0,15,40,0.3) 40%,
+      rgba(0,10,30,0.75) 100%),
+    linear-gradient(135deg,
+      rgba(26,115,232,0.25) 0%,
+      transparent 50%,
+      rgba(0,198,255,0.1) 100%);
+}
+
+/* Animated subtle glow orbs */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  animation: orbFloat 12s ease-in-out infinite;
+}
+.orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(26,115,232,0.2), transparent 70%);
+  top: -100px; left: -100px;
+  animation-delay: 0s;
+}
+.orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,198,255,0.15), transparent 70%);
+  bottom: -50px; right: -50px;
+  animation-delay: -6s;
+}
+.orb-3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(240,165,0,0.1), transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  animation-delay: -3s;
+}
+
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-20px) scale(1.05); }
+  66% { transform: translate(-20px,15px) scale(0.95); }
+}
+
+/* ═══════════════════════════
+   PAGE WRAP
+═══════════════════════════ */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══════════════════════════
+   NAV
+═══════════════════════════ */
+nav {
+  padding: 20px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(0,10,30,0.7), transparent);
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 20px; font-weight: 800; color: var(--white);
+  text-decoration: none; letter-spacing: -0.3px;
+}
+
+.nav-logo-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 20px rgba(26,115,232,0.5);
+}
+
+.nav-pill {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(12px);
+  color: rgba(255,255,255,0.8);
+  padding: 8px 20px;
+  border-radius: 50px;
+  font-size: 13px; font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+/* ═══════════════════════════
+   HERO SECTION
+═══════════════════════════ */
+.hero {
+  text-align: center;
+  padding: 40px 20px 30px;
+}
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(240,165,0,0.12);
+  border: 1px solid rgba(240,165,0,0.35);
+  color: var(--gold2);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  padding: 6px 18px; border-radius: 50px;
+  margin-bottom: 20px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--gold2);
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,100%{opacity:1;}50%{opacity:0.2;}
+}
+
+.hero h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  margin-bottom: 12px;
+}
+
+.hero h1 span {
+  background: linear-gradient(90deg, var(--cyan), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: rgba(255,255,255,0.45);
+  font-weight: 400;
+}
+
+/* ═══════════════════════════
+   ROUTE STRIP
+═══════════════════════════ */
+.route-strip {
+  max-width: 700px;
+  margin: 28px auto;
+  padding: 0 20px;
+}
+
+.route-strip-inner {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 18px;
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rs-airport {
+  text-align: center;
+}
+.rs-code {
+  font-family: var(--mono);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.rs-city {
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  margin-top: 4px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.rs-middle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+.rs-duration {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 1px;
+}
+
+.rs-line {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+
+.rs-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.25);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.rs-dashes {
+  flex: 1;
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,0.2) 0, rgba(255,255,255,0.2) 6px,
+    transparent 6px, transparent 14px
+  );
+  position: relative;
+}
+
+.rs-plane-icon {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  border: 2px solid rgba(255,255,255,0.15);
+  box-shadow: 0 0 20px rgba(26,115,232,0.6), 0 0 40px rgba(0,198,255,0.2);
+  animation: planePulse 2.5s ease-in-out infinite;
+}
+
+@keyframes planePulse {
+  0%,100%{ box-shadow: 0 0 20px rgba(26,115,232,0.6), 0 0 40px rgba(0,198,255,0.2); }
+  50%    { box-shadow: 0 0 30px rgba(26,115,232,0.9), 0 0 60px rgba(0,198,255,0.4); }
+}
+
+.rs-nonstop {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════
+   CARD
+═══════════════════════════ */
+.card-wrap {
+  max-width: 820px;
+  margin: 0 auto 60px;
+  padding: 0 20px;
+}
+
+.flight-card {
+  background: rgba(12,20,44,0.75);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow:
+    0 24px 80px rgba(0,0,0,0.6),
+    0 0 0 1px rgba(255,255,255,0.04) inset,
+    0 1px 0 rgba(255,255,255,0.08) inset;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s;
+  animation: cardRise 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+@keyframes cardRise {
+  from { opacity:0; transform:translateY(40px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.flight-card:hover {
+  transform: translateY(-6px) scale(1.005);
+  box-shadow:
+    0 40px 100px rgba(0,0,0,0.7),
+    0 0 60px rgba(26,115,232,0.15),
+    0 0 0 1px rgba(26,115,232,0.2);
+}
+
+/* Top accent bar */
+.card-accent {
+  height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan), var(--blue));
+  background-size: 200% 100%;
+  animation: shimmerBar 3s linear infinite;
+}
+
+@keyframes shimmerBar {
+  0%   { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
+/* Card image strip */
+.card-img-strip {
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+}
+
+.card-img-strip img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  filter: brightness(0.55) saturate(1.1);
+  transition: transform 0.6s ease;
+}
+
+.flight-card:hover .card-img-strip img {
+  transform: scale(1.04);
+}
+
+/* Overlay on image */
+.card-img-strip::after {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(to bottom,
+    transparent 30%,
+    rgba(12,20,44,0.95) 100%
+  );
+}
+
+/* Floating tags on image */
+.img-tags {
+  position: absolute;
+  bottom: 16px; left: 20px; right: 20px;
+  display: flex; align-items: flex-end;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.airline-chip {
+  display: flex; align-items: center; gap: 8px;
+}
+.airline-logo {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.airline-info .aname {
+  font-size: 14px; font-weight: 700; color: var(--white);
+}
+.airline-info .aflight {
+  font-family: var(--mono);
+  font-size: 10px; color: rgba(255,255,255,0.5);
+  letter-spacing: 1px;
+}
+
+.status-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 14px;
+  border-radius: 50px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+.status-chip.avail {
+  background: rgba(0,230,118,0.15);
+  border: 1px solid rgba(0,230,118,0.4);
+  color: var(--green);
+}
+.status-chip.limited {
+  background: rgba(240,165,0,0.15);
+  border: 1px solid rgba(240,165,0,0.4);
+  color: var(--gold2);
+}
+.status-chip.sold {
+  background: rgba(255,82,82,0.15);
+  border: 1px solid rgba(255,82,82,0.4);
+  color: var(--red);
+}
+.status-chip .sdot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+  animation: blink 1.5s ease-in-out infinite;
+}
+.status-chip.sold .sdot { animation: none; }
+
+/* Card body */
+.card-body {
+  padding: 24px 28px;
+}
+
+/* Times row */
+.times-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 24px;
+}
+
+.time-block {}
+.time-block.right { text-align: right; }
+
+.t-time {
+  font-family: var(--mono);
+  font-size: 44px; font-weight: 700;
+  color: var(--white);
+  line-height: 1;
+  letter-spacing: -2px;
+}
+.t-iata {
+  font-family: var(--mono);
+  font-size: 13px; font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 3px;
+  margin-top: 5px;
+}
+.t-city {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 3px;
+  font-weight: 400;
+}
+
+.connector {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 5px; padding: 0 16px;
+}
+.c-dur {
+  font-family: var(--mono);
+  font-size: 12px; font-weight: 700;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 1px;
+}
+.c-line {
+  width: 100%; display: flex; align-items: center;
+}
+.c-dot { width:7px;height:7px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);flex-shrink:0; }
+.c-track {
+  flex:1; height:1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,0.15) 0, rgba(255,255,255,0.15) 5px,
+    transparent 5px, transparent 13px
+  );
+  position:relative;
+}
+.c-icon {
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;
+  box-shadow:0 0 16px rgba(26,115,232,0.7);
+  border:2px solid rgba(255,255,255,0.1);
+}
+.c-nonstop { font-size:10px;font-weight:700;color:var(--green);letter-spacing:1.5px;text-transform:uppercase; }
+
+/* Divider */
+.card-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  margin: 0 -28px 20px;
+}
+
+/* Info row */
+.info-row {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+
+.info-tags {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+
+.info-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 8px;
+  font-size: 12px; font-weight: 500;
+  color: rgba(255,255,255,0.55);
+  transition: all 0.2s;
+}
+.flight-card:hover .info-tag {
+  color: rgba(255,255,255,0.75);
+  border-color: rgba(255,255,255,0.15);
+}
+.info-tag-icon { font-size: 13px; }
+
+.select-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 28px;
+  background: linear-gradient(135deg, var(--blue) 0%, #0d47a1 100%);
+  color: var(--white);
+  text-decoration: none;
+  border-radius: 14px;
+  font-size: 14px; font-weight: 700;
+  letter-spacing: 0.3px;
+  transition: all 0.3s;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 4px 24px rgba(26,115,232,0.4);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.select-btn:hover {
+  background: linear-gradient(135deg, #2196f3, var(--blue));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(26,115,232,0.6);
+}
+.select-btn svg { transition: transform 0.25s; }
+.select-btn:hover svg { transform: translateX(4px); }
+
+/* ═══════════════════════════
+   DATE BADGE
+═══════════════════════════ */
+.date-badge {
+  max-width: 820px; margin: 0 auto 16px; padding: 0 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.date-badge-inner {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.6);
+}
+.date-badge-inner strong { color: var(--white); margin-left: 4px; }
+
+/* ═══════════════════════════
+   RESPONSIVE
+═══════════════════════════ */
+@media(max-width:600px){
+  nav{padding:16px 20px;}
+  .t-time{font-size:32px;}
+  .rs-code{font-size:28px;}
+  .card-body{padding:18px 20px;}
+  .info-row{flex-direction:column;align-items:flex-start;}
+  .select-btn{width:100%;justify-content:center;}
+  .card-img-strip{height:120px;}
+  .card-divider{margin:0 -20px 18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="page-bg">
+  <!-- Real aerial/airport photograph -->
+  <img 
+    src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1920&q=80" 
+    alt="Airport runway aerial view"
+    onerror="this.src='https://images.unsplash.com/photo-1569629743817-70d8db6c323b?w=1920&q=80'"
+  >
+</div>
+
+<!-- Glow orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="page">
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">✈</div>
+      AeroSearch
+    </a>
+    <span class="nav-pill">✈ &nbsp; Flight Results</span>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Available Flights</div>
+    <h1>Find Your <span>Perfect Flight</span></h1>
+    <p class="hero-sub">Showing results for your selected route</p>
+  </div>
+
+  <!-- ROUTE STRIP -->
+  <div class="route-strip">
+    <div class="route-strip-inner">
+      <div class="rs-airport">
+        <div class="rs-code">{{ doc.sorce_airport_code }}</div>
+        <div class="rs-city">{{ doc.link_awvw }}</div>
+      </div>
+
+      <div class="rs-middle">
+        <div class="rs-duration">{{ doc.deuration }}</div>
+        <div class="rs-line">
+          <div class="rs-dot"></div>
+          <div class="rs-dashes">
+            <div class="rs-plane-icon">✈</div>
+          </div>
+          <div class="rs-dot"></div>
+        </div>
+        <div class="rs-nonstop">Non-stop</div>
+      </div>
+
+      <div class="rs-airport" style="text-align:right">
+        <div class="rs-code">{{ doc.destinaation }}</div>
+        <div class="rs-city">{{ doc.destination }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATE BADGE -->
+  <div class="date-badge">
+    <div class="date-badge-inner">
+      📅 Departure: <strong>{{ frappe.utils.formatdate(doc.date_of_departure) }}</strong>
+    </div>
+    <div class="date-badge-inner">
+      ⏱ Duration: <strong>{{ doc.deuration }}</strong>
+    </div>
+  </div>
+
+  <!-- FLIGHT CARD -->
+  <div class="card-wrap">
+    <div class="flight-card">
+
+      <!-- Top shimmer accent -->
+      <div class="card-accent"></div>
+
+      <!-- Image strip with real plane photo -->
+      <div class="card-img-strip">
+        <img 
+          src="https://images.unsplash.com/photo-1556388158-158ea5ccacbd?w=1200&q=80" 
+          alt="Aircraft in flight"
+          onerror="this.src='https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=1200&q=80'"
+        >
+        <div class="img-tags">
+          <div class="airline-chip">
+            <div class="airline-logo">✈</div>
+            <div class="airline-info">
+              <div class="aname">{{ doc.airplane }}</div>
+              <div class="aflight">{{ doc.sorce_airport_code }} → {{ doc.destinaation }}</div>
+            </div>
+          </div>
+          <div class="status-chip avail">
+            <span class="sdot"></span>
+            {{ doc.select }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Card body -->
+      <div class="card-body">
+
+        <!-- Times -->
+        <div class="times-row">
+          <div class="time-block">
+            <div class="t-time">{{ doc.time_of_departure }}</div>
+            <div class="t-iata">{{ doc.sorce_airport_code }}</div>
+            <div class="t-city">{{ doc.link_awvw }}</div>
+          </div>
+
+          <div class="connector">
+            <div class="c-dur">{{ doc.deuration }}</div>
+            <div class="c-line">
+              <div class="c-dot"></div>
+              <div class="c-track">
+                <div class="c-icon">✈</div>
+              </div>
+              <div class="c-dot"></div>
+            </div>
+            <div class="c-nonstop">Non-stop</div>
+          </div>
+
+          <div class="time-block right">
+            <div class="t-time">——</div>
+            <div class="t-iata">{{ doc.destinaation }}</div>
+            <div class="t-city">{{ doc.destination }}</div>
+          </div>
+        </div>
+
+        <div class="card-divider"></div>
+
+        <!-- Info + CTA -->
+        <div class="info-row">
+          <div class="info-tags">
+            <span class="info-tag"><span class="info-tag-icon">✈</span>{{ doc.airplane }}</span>
+            <span class="info-tag"><span class="info-tag-icon">🛄</span>Baggage included</span>
+            <span class="info-tag"><span class="info-tag-icon">🍽️</span>Meal on board</span>
+            <span class="info-tag"><span class="info-tag-icon">🔄</span>Refundable</span>
+          </div>
+          <a href="{{ doc.route }}" class="select-btn">
+            Select Flight
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

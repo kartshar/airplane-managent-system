@@ -1,0 +1,288 @@
+<style>
+
+/* ====== GLOBAL ====== */
+body {
+    background: #f1f5f9;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* ====== HERO ====== */
+.flight-hero {
+    height: 420px;
+    background:
+        linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)),
+        url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80')
+        center/cover no-repeat;
+    border-radius: 0 0 80px 80px;
+    display: flex;
+    align-items: flex-end;
+    padding: 70px;
+    color: white;
+    position: relative;
+}
+
+.flight-hero-content {
+    backdrop-filter: blur(8px);
+    background: rgba(255,255,255,0.08);
+    padding: 30px 40px;
+    border-radius: 20px;
+}
+
+.flight-tag {
+    display: inline-block;
+    padding: 6px 16px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+.flight-hero h1 {
+    font-size: 42px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.flight-hero p {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+/* ===== MAIN CARD ===== */
+.flight-container {
+    max-width: 1100px;
+    margin: -80px auto 80px auto;
+    padding: 20px;
+}
+
+.flight-card {
+    background: white;
+    border-radius: 30px;
+    padding: 60px;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.12);
+}
+
+/* STATUS */
+.status-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 40px;
+    letter-spacing: .5px;
+}
+
+.status-Scheduled { background:#dcfce7; color:#166534; }
+.status-Completed { background:#e0e7ff; color:#3730a3; }
+.status-Cancelled { background:#fee2e2; color:#991b1b; }
+
+/* ROUTE */
+.route-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 60px;
+}
+
+.airport-box {
+    text-align: center;
+}
+
+.airport-code {
+    font-size: 48px;
+    font-weight: 800;
+    color: #1e3a8a;
+}
+
+.airport-name {
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 5px;
+}
+
+.route-line {
+    flex: 1;
+    margin: 0 60px;
+    position: relative;
+}
+
+.route-line::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(to right, #2563eb, #1e40af);
+    transform: translateY(-50%);
+}
+
+.plane-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    color: #2563eb;
+    padding: 12px;
+    border-radius: 50%;
+    font-size: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* INFO GRID */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 30px;
+    margin-bottom: 50px;
+}
+
+.info-box {
+    background: #f8fafc;
+    padding: 30px;
+    border-radius: 20px;
+    transition: 0.3s;
+}
+
+.info-box:hover {
+    background: #eef2ff;
+    transform: translateY(-6px);
+}
+
+.info-title {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.info-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* BOOK BUTTON */
+.book-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: white;
+    padding: 18px 45px;
+    border-radius: 40px;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.book-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(37,99,235,0.4);
+    color:white;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+
+    .flight-hero{
+        height:300px;
+        padding:30px;
+    }
+
+    .flight-hero h1{
+        font-size:28px;
+    }
+
+    .route-section{
+        flex-direction:column;
+        gap:30px;
+    }
+
+    .route-line{
+        display:none;
+    }
+
+    .flight-card{
+        padding:35px;
+    }
+}
+
+</style>
+
+<!-- HERO -->
+<div class="flight-hero">
+    <div class="flight-hero-content">
+        <div class="flight-tag">✈ PREMIUM FLIGHT</div>
+        <h1>{{ doc.airplane }}</h1>
+        <p>{{ doc.link_awvw }} → {{ doc.destination }}</p>
+    </div>
+</div>
+
+<!-- MAIN CARD -->
+<div class="flight-container">
+    <div class="flight-card">
+
+        <div class="status-badge status-{{ doc.select }}">
+            {{ doc.select }}
+        </div>
+
+        <div class="route-section">
+
+            <div class="airport-box">
+                <div class="airport-code">
+                    {{ doc.sorce_airport_code }}
+                </div>
+                <div class="airport-name">
+                    {{ doc.link_awvw }}
+                </div>
+            </div>
+
+            <div class="route-line">
+                <div class="plane-icon">✈</div>
+            </div>
+
+            <div class="airport-box">
+                <div class="airport-code">
+                    {{ doc.destinaation }}
+                </div>
+                <div class="airport-name">
+                    {{ doc.destination }}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-box">
+                <div class="info-title">Departure Date</div>
+                <div class="info-value">
+                    {{ frappe.utils.formatdate(doc.date_of_departure) }}
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-title">Departure Time</div>
+                <div class="info-value">
+                    {{ doc.time_of_departure }}
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-title">Flight Duration</div>
+                <div class="info-value">
+                    {{ doc.deuration }}
+                </div>
+            </div>
+
+        </div>
+
+        <a href="/flight-booking-web-form" class="book-btn">
+            Book This Flight →
+        </a>
+
+    </div>
+</div>

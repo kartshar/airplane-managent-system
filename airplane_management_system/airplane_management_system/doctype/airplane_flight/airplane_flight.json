@@ -1,0 +1,155 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "{airplane}-{mm}-{yyyy}.#####",
+ "creation": "2026-02-17 16:23:15.823881",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_yrfn",
+  "airplane",
+  "date_of_departure",
+  "time_of_departure",
+  "deuration",
+  "select",
+  "amended_from",
+  "link_awvw",
+  "destination",
+  "sorce_airport_code",
+  "destinaation",
+  "is_published",
+  "route",
+  "crew__members",
+  "gate_number"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_yrfn",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "airplane",
+   "fieldtype": "Link",
+   "label": "Airplane",
+   "options": "Airplane"
+  },
+  {
+   "fieldname": "date_of_departure",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date of departure",
+   "reqd": 1
+  },
+  {
+   "fieldname": "time_of_departure",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Time of departure",
+   "reqd": 1
+  },
+  {
+   "fieldname": "deuration",
+   "fieldtype": "Duration",
+   "label": "deuration",
+   "reqd": 1
+  },
+  {
+   "default": "Scheduled",
+   "fieldname": "select",
+   "fieldtype": "Select",
+   "label": "Satus",
+   "options": "Scheduled\nCompleted\ncnacelled"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Airplane Flight",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "link_awvw",
+   "fieldtype": "Link",
+   "label": "source airport",
+   "options": "Airport"
+  },
+  {
+   "fieldname": "destination",
+   "fieldtype": "Link",
+   "label": "destination",
+   "options": "Airport"
+  },
+  {
+   "fetch_from": "link_awvw.code",
+   "fieldname": "sorce_airport_code",
+   "fieldtype": "Data",
+   "label": "sorce airport code"
+  },
+  {
+   "fetch_from": "destination.code",
+   "fieldname": "destinaation",
+   "fieldtype": "Data",
+   "label": "destinaation  code"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_published",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "is published?"
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "route"
+  },
+  {
+   "fieldname": "crew__members",
+   "fieldtype": "Table",
+   "label": "Crew  Members",
+   "options": "airplane crew memenbers"
+  },
+  {
+   "fieldname": "gate_number",
+   "fieldtype": "Data",
+   "label": "gate_number"
+  }
+ ],
+ "grid_page_length": 50,
+ "has_web_view": 1,
+ "index_web_pages_for_search": 1,
+ "is_published_field": "is_published",
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-02-26 11:13:56.341785",
+ "modified_by": "Administrator",
+ "module": "Airplane Management System",
+ "name": "Airplane Flight",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "route": "flights",
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
